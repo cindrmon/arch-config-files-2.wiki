@@ -63,8 +63,10 @@ for gparted formatting, use YUMI UEFI instead of rufus to have archlinux and gpa
 
 *fat32 partition* (For /boot/efi) -> 100MiB
 *swap partition* (for swap) -> Depending on your RAM
+
 > if RAM is 4GiB or less, swap must be twice the size of RAM
-> if RAM is more than 4GiB, swap must be half the size of RAM
+
+> if RAM is more than 4GiB, swap must be half the size of RAM, or at least 4GiB of swap
 
 *ext4 partition* (For Main Arch Boot) -> Entire Remaining Disk Space
 
