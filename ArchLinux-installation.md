@@ -1,8 +1,9 @@
 # Arch Install (Simplified, ig)
-# instructions by: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki (https://wiki.archlinux.org/index.php/Installation_guide)
+## instructions by: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki (https://wiki.archlinux.org/index.php/Installation_guide)
 
 ## LEGEND:
 (#) --> Commands start with the hash symbol, which corresponds to root@archiso
+
 (%) --> Comments (non-commands) start with the percent symbol
 
 ## LET'S BEGIN!
@@ -86,22 +87,22 @@ typically, you look for the size of your hard drive and its subsidiaries to know
 
 *example output of $ lsblk*
 ```
-			NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
-			sda      8:0    0 465.8G  0 disk
-			└─sda1   8:1    0 465.8G  0 part
-			sdb      8:16   0 931.5G  0 disk
-			├─sdb1   8:17   0   450M  0 part
-			├─sdb2   8:18   0   100M  0 part
-			├─sdb3   8:19   0    16M  0 part
-			├─sdb4   8:20   0 464.8G  0 part
-			├─sdb5   8:21   0   471M  0 part
-			└─sdb6   8:22   0 465.8G  0 part
-			sdc      8:32   0 465.8G  0 disk
-			├─sdc1   8:33   0   128M  0 part
-			└─sdc2   8:34   0 465.7G  0 part
-			sdd      8:48   0  74.5G  0 disk
-			├─sdd1   8:49   0   100M  0 part
-			└─sdd2   8:50   0  74.4G  0 part
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+sda      8:0    0 465.8G  0 disk
+└─sda1   8:1    0 465.8G  0 part
+sdb      8:16   0 931.5G  0 disk
+├─sdb1   8:17   0   450M  0 part
+├─sdb2   8:18   0   100M  0 part
+├─sdb3   8:19   0    16M  0 part
+├─sdb4   8:20   0 464.8G  0 part
+├─sdb5   8:21   0   471M  0 part
+└─sdb6   8:22   0 465.8G  0 part
+sdc      8:32   0 465.8G  0 disk
+├─sdc1   8:33   0   128M  0 part
+└─sdc2   8:34   0 465.7G  0 part
+sdd      8:48   0  74.5G  0 disk
+├─sdd1   8:49   0   100M  0 part
+└─sdd2   8:50   0  74.4G  0 part
 ```
 
 for example, the hard drive I want to install is in sdd,
@@ -120,21 +121,21 @@ NOTE: sdxx must be the ext4 formatted partition, and sdxy must be the fat32 form
 and your output should look something like this:
 ```
 NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
-			sda      8:0    0 465.8G  0 disk
-			└─sda1   8:1    0 465.8G  0 part
-			sdb      8:16   0 931.5G  0 disk
-			├─sdb1   8:17   0   450M  0 part
-			├─sdb2   8:18   0   100M  0 part
-			├─sdb3   8:19   0    16M  0 part
-			├─sdb4   8:20   0 464.8G  0 part
-			├─sdb5   8:21   0   471M  0 part
-			└─sdb6   8:22   0 465.8G  0 part
-			sdc      8:32   0 465.8G  0 disk
-			├─sdc1   8:33   0   128M  0 part
-			└─sdc2   8:34   0 465.7G  0 part
-			sdd      8:48   0  74.5G  0 disk
-			├─sdd1   8:49   0   100M  0 part /mnt/boot/efi
-			└─sdd2   8:50   0  74.4G  0 part /mnt
+sda      8:0    0 465.8G  0 disk
+└─sda1   8:1    0 465.8G  0 part
+sdb      8:16   0 931.5G  0 disk
+├─sdb1   8:17   0   450M  0 part
+├─sdb2   8:18   0   100M  0 part
+├─sdb3   8:19   0    16M  0 part
+├─sdb4   8:20   0 464.8G  0 part
+├─sdb5   8:21   0   471M  0 part
+└─sdb6   8:22   0 465.8G  0 part
+sdc      8:32   0 465.8G  0 disk
+├─sdc1   8:33   0   128M  0 part
+└─sdc2   8:34   0 465.7G  0 part
+sdd      8:48   0  74.5G  0 disk
+├─sdd1   8:49   0   100M  0 part /mnt/boot/efi
+└─sdd2   8:50   0  74.4G  0 part /mnt
 ```
 where they are mounted respectively.
 
@@ -202,6 +203,7 @@ After that, run this command:
 # locale-gen
 ```
 this will update and generate your selected locale to the system
+
 **4.5: Adding a user**
 Add a user by running this command:
 ```
