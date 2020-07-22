@@ -13,7 +13,9 @@ Not much to do the commands, but just download the archlinux iso from their webs
 
 https://www.archlinux.org/download/
 
-use rufus to burn iso into flash drive
+use rufus (https://rufus.ie/) to burn iso into flash drive.
+
+*Note: if you want to easily make partitions as a beginner with a GUI interface, download gparted (https://downloads.sourceforge.net/gparted/gparted-live-1.1.0-5-amd64.iso) and YUMI UEFI (https://www.pendrivelinux.com/downloads/YUMI/YUMI-UEFI-0.0.2.4.exe) so you can multiboot archlinux and gparted. Remember to boot first to Gparted so that you can prepare the partitions beforehand. Disregard this step if you will not use Gparted.*
 
 ### Phase 1: Installation
 
