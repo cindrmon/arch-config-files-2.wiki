@@ -324,8 +324,8 @@ if you still haven't rerun this command:
 # grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-#### Step 6: For Wifi Drivers
-since your arch install is now a working installation of arch, it still doesn't have wifi drivers (unless you're using wired connection) in that case, do the following commands first before rebooting if you want working wifi installed in your Arch Boot
+#### Step 6: For Network Drivers
+since your arch install is now a working installation of arch, it still doesn't have Network drivers (regardless if you're using wired or wireless. **forgetting this step will lead you into having no network drivers installed, and you cannot access the internet, so beware!**) in that case, do the following commands first before rebooting if you want working internet installed in your Arch Boot
 
 **6.0: Make sure you are still in your arch-chroot, and not in arch live root. refer to step 5.0**
 
