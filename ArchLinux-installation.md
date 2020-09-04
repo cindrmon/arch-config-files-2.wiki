@@ -323,4 +323,4 @@ thank you for reading this startup tutorial, is how my friends made me install a
 
 ### Sources for Instructions: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki
 
-### Transcript and Documentation: niflheim
+### Rewritten By: cindrmon
