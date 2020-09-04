@@ -208,7 +208,39 @@ After that, run this command:
 ```
 this will update and generate your selected locale to the system
 
-**4.5: Adding a user**
+**4.5: Set your PC Hostname**
+Firstly, you set your hostname, or your PC name using this command:
+```
+# echo <PC_name_here> > /etc/hostname
+```
+where `/etc/hostname` is where your PC name or hostname can be accessed and recognized throughout your system.
+
+Also, you might have to edit your `/etc/hosts` file as well, since this is if in case, you are doing some server stuff.
+
+To do this, open the `/etc/hosts` file using your editor of choice, but as of now, we use nano:
+```
+# nano /etc/hosts
+```
+
+To which you'll see something like this:
+```
+# Static table lookup for hostnames.
+# See hosts(5) for details.
+```
+
+You must edit your `/etc/hosts` file to look something like this instead:
+```
+# Static table lookup for hostnames.
+# See hosts(5) for details.
+
+127.0.0.1	localhost
+::1		localhost
+127.0.1.1	<PC_name_here>.localdomain	<PC_name_here>
+```
+
+You also have to take note that for `127.0.1.1`, you have to put your **exact** PC name that you made a couple minutes earlier as you were writing it on `/etc/hostname`.
+
+**4.6: Adding a user**
 Add a user by running this command:
 ```
 # useradd -m -g wheel -G audio,video,uucp,users <username_here>
@@ -318,9 +350,3 @@ rtt min/avg/max/mdev = 67.574/67.797/67.957/0.154 ms
 ##--NOTHING-FOLLOWS-##
 
 thank you for reading this startup tutorial, is how my friends made me install arch, and im really thankful for them for helping me out in this tutorial!
-
-# CREDITS:
-
-### Sources for Instructions: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki
-
-### Rewritten By: cindrmon
