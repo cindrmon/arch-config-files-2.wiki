@@ -240,6 +240,8 @@ You must edit your `/etc/hosts` file to look something like this instead:
 
 You also have to take note that for `127.0.1.1`, you have to put your **exact** PC name that you made a couple minutes earlier as you were writing it on `/etc/hostname`.
 
+Don't forget to save. If in case you don't know how to save, if you're using nano, press `Ctrl+O`, then `Enter`, then `Ctrl+X` to exit. In vim, type `:wq` to save end exit.
+
 **4.6: Adding a user**
 Add a user by running this command:
 ```
@@ -250,6 +252,49 @@ Add a password for that user by running this command:
 ```
 # passwd <username_here>
 ```
+
+**4.7 Setting up visudo**
+
+*Note: if you cannot access visudo, chances are `sudo` is not installed. So type `pacman -S sudo` to install `sudo` just in case.*
+
+visudo is an alias that accesses the sudoers file, and it holds one of the most important parts of the arch linux installation, since it holds those who have persmissions to use the sudo command. The only way to access the sudoers file is through visudo, and it would highly rely on your default editor in accessing it. Since I assume you installed nano and nothing else, you may end up using nano as the default editor for visudo. But if you want to change that, all you have to do is to do this command instead of just plain `visudo`:
+```
+# EDITOR=<editor_of_choice> visudo
+```
+
+Now you have access to the sudoers file. The sudoers file is very long, but the only important lines to edit out are these:
+```
+...
+## Uncomment to allow members of group wheel to execute any command
+# %wheel ALL=(ALL) ALL
+
+## Same thing without a password
+# %wheel ALL=(ALL) NOPASSWD: ALL
+
+## Uncomment to allow members of group sudo to execute any command
+# %sudo ALL=(ALL) ALL
+...
+```
+
+You can search for these lines of code by doing `Ctrl+W` and look up for either of those strings (if you're using nano).
+
+What you're supposed to do is to uncomment either the wheel or the sudo line. An example is that I want to only have the group `sudo` have sudo access. So your example output should be this:
+
+```
+...
+## Uncomment to allow members of group wheel to execute any command
+# %wheel ALL=(ALL) ALL
+
+## Same thing without a password
+# %wheel ALL=(ALL) NOPASSWD: ALL
+
+## Uncomment to allow members of group sudo to execute any command
+%sudo ALL=(ALL) ALL
+...
+```
+
+Then, save and quit out of the editor, and the permissions to use sudo are saved.
+
 
 #### Step 5. Configuring GRUB
 
