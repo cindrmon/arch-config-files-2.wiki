@@ -1,21 +1,31 @@
-# Arch Install (Simplified, ig)
-## instructions by: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki (https://wiki.archlinux.org/index.php/Installation_guide)
+# Arch Install EFI/UEFI (Simplified, ig)
+*updated September 2020*
+
+### instructions by: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki (https://wiki.archlinux.org/index.php/Installation_guide)
+
+---
+---
 
 ## LEGEND:
-(#) --> Commands start with the hash symbol, which corresponds to root@archiso
+```
+($) --> Commands start with the dollar-sign symbol, which corresponds to root@archiso. 
 
-(%) --> Comments (non-commands) start with the percent symbol
+(%) --> Comments (non-commands) start with the percent symbol.
+
+(#) --> Comments (non-commands) inside system files contain the hash symbol.
+```
+---
+---
 
 ## LET'S BEGIN!
+
 ### Phase 0: Pre-Installation
+#### Not much to do the commands, but just download the archlinux iso from their website. [(Click Here for the website)]( https://www.archlinux.org/download/)
+use rufus [(Click Here)](https://rufus.ie/) to burn iso into flash drive.
 
-Not much to do the commands, but just download the archlinux iso from their website
+> *NOTE: if you want to easily make partitions as a beginner with a GUI interface, download gparted (https://downloads.sourceforge.net/gparted/gparted-live-1.1.0-5-amd64.iso) and YUMI UEFI (https://www.pendrivelinux.com/downloads/YUMI/YUMI-UEFI-0.0.2.4.exe) so you can multiboot archlinux and gparted. Remember to boot first to Gparted so that you can prepare the partitions beforehand. Disregard this step if you will not use Gparted.*
 
-https://www.archlinux.org/download/
-
-use rufus (https://rufus.ie/) to burn iso into flash drive.
-
-*Note: if you want to easily make partitions as a beginner with a GUI interface, download gparted (https://downloads.sourceforge.net/gparted/gparted-live-1.1.0-5-amd64.iso) and YUMI UEFI (https://www.pendrivelinux.com/downloads/YUMI/YUMI-UEFI-0.0.2.4.exe) so you can multiboot archlinux and gparted. Remember to boot first to Gparted so that you can prepare the partitions beforehand. Disregard this step if you will not use Gparted.*
+> *UPDATE (2020-09-12)*: *A Friend of mine experienced a bug on later versions of Arch Linux, notably ones after the 2020.07.01 iso, where wifi-menu doesn't work at all. If you want to use the wifi-menu, it is recommended to use an older installer, which is still available by [clicking this button.](https://www.archlinux.org/releng/releases/) This is just a heads up while you're installing Arch Linux, especially if you don't have ethernet connection on your target device.* 
 
 ### Phase 1: Installation
 
@@ -24,21 +34,18 @@ boot into archlinux live from the flash drive. this is where the first commands 
 #### Step 0. Check for wifi connection/wired connection
 
 **For Wifi connection:**
+Do these commands if you are planning to use your wifi connectivity on your preferred device. Also take note of the stuff about using an older iso of archlinux if you want to utilize the wifi capabilities.
+
 ```
-# wifi-menu
-```
-pops up a gui to seek your wifi connection and lets you connect it for the rest of the install
-```
-# netctl enable
+$ wifi-menu         % starts up wifi menu 
+$ netctl enable     % enables wifi-menu interface
 ```
 then press TAB.
 
 **For Wired Connection:**
-```
-# dhcpcd
-```
+It might come in automatically if you have it wired, you can skip to checking your ping if you have internet connection.
 
-Then, check your internet connection by running this command:
+**Then, check your internet connection by running this command:**
 ```
 # ping www.google.com -c 4
 ```
@@ -57,35 +64,278 @@ rtt min/avg/max/mdev = 67.574/67.797/67.957/0.154 ms
 
 
 #### Step 1. Formatting Drives
-This could be done using gparted (booting into gparted iso first) or fdisk, in which idk how to format using fdisk
 
-for gparted formatting, use YUMI UEFI instead of rufus to have archlinux and gparted livebooted into your flash drive
+**There are two ways of formatting drives, the graphical way, which uses Gparted (which uses multiboot setup live flash drive, so you must refer back to the top note), or through fdisk, which is an archlinux built-in way of partitioning your hard drive**
 
-**Formatting for UEFI:**
+**Either way, you must end up having 3 partitions when you type out the command `fdisk -l`, like this example table:**
+```
+Disk /dev/sda: 16 GiB, 17179869184 bytes, 33554432 sectors
+Disk model: VBOX HARDDISK 
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 033918DA-3CFE-4A8F-A030-2712D173606B
 
-*fat32 partition* (For /boot/efi) -> 100MiB
-*swap partition* (for swap) -> Depending on your RAM
+Device         Start       End   Sectors   Size Type
+/dev/sda1       2048    206847    204800   100M EFI System
+/dev/sda2     206848   8595455   8388608     4G Linux swap
+/dev/sda3    8595456  33554398  24958943  11.9G Linux filesystem
+```
+>> *This example fdisk is from a virtual machine, results may vary. The important thing is that you must at least have 3 artitions*
+>> *Another thing to take note is that the first two partitions have a constant size, except for swap (see details below), especially for the EFI partition*
 
-> if RAM is 4GiB or less, swap must be twice the size of RAM
 
-> if RAM is more than 4GiB, swap must be half the size of RAM, or at least 4GiB of swap
+> *Note: Linux Swap is optional if you have enough memory. Either way, refer to these notes:*
+> *if RAM is 4GiB or less, swap must be twice the size of RAM*
+>
+> *if RAM is more than 4GiB, swap must be half the size of RAM, or at least 4GiB of swap, or none at all, depends on your needs* 
 
-*ext4 partition* (For Main Arch Boot) -> Entire Remaining Disk Space
+**1a. Using Gparted**
+In using Gparted for your creating your partition table, it seems intuitive enough for you to edit out your partition table. As long as you get to make 3 partitions as found above, and you partition the right hard drive for your arch install, it will be enough.
+
+**1b. Using Fdisk**
+In using Fdisk, follow along these commands.
+
+***1b-Step 0. type this command to know which hard drive you want to partition.***
+```
+lsblk
+```
+
+The output should be like this:
+```
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+loop0    7:0    0 534.8M  1 loop /run/archiso/sfs/airootfs
+sda      8:0    0    16G  0 disk 
+sr0     11:0    1   651M  0 rom  /run/archiso/bootmnt
+```
+
+In my case,I will partition the sda drive, since that is where I will install my Archlinux. Again, results may vary. You must have to take note of other partitions installed as well, if you're dealing with dual-boot. An examle `lsblk` output would be like this:
+```
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+loop0    7:0    0 534.8M  1 loop /run/archiso/sfs/airootfs
+sda      8:0    0 232.9G  0 disk 
+├─sda1   8:1    0   529M  0 part 
+├─sda2   8:2    0   100M  0 part 
+├─sda3   8:3    0    16M  0 part 
+├─sda4   8:4    0  93.3G  0 part 
+├─sda5   8:5    0   100M  0 part 
+└─sda6   8:6    0 115.6G  0 part
+sr0     11:0    1   651M  0 rom  /run/archiso/bootmnt
+```
+
+So, it is best to plan ahead when installing archlinux with dual boot.
+
+***1b-Step 1. run fdisk on your preferred disk using this command:***
+```
+$ fdisk /dev/sd_
+```
+
+where sd_ would be your preferred disk from the `lsblk` command. In my case, that would be `/dev/sda`, but in your case, it might vary for you.
+
+Your output would look something like this:
+```
+Welcome to fdisk (util-linux 2.36).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+
+Device does not contain a recognized partition table.
+Created a new DOS disklabel with disk identifier 0x8ba9ae70.
+
+Command (m for help):
+```
+
+***1b-Step 2. Create your GPT Partition table by pressing `g` on your keyboard:***
+```
+Welcome to fdisk (util-linux 2.36).
+...
+Command (m for help): g
+```
+
+Then Press `Enter`. You should have this output:
+```
+Created a new GPT disklabel (GUID: 00B0F3B8-A094-8649-8685-8CC9F68C6B71).
+
+Command (m for help): 
+```
+This should give you a GPT Partition table, which should let you have 128 partitions in your hard drive. (But I doubt anyone would reach 128 partitions, which is more than enough for you).
+
+***1b-Step 3. Start making your partitions by typing `n` on your keyboard. It should look something like this when your press enter:***
+```
+...
+Command (m for help): n
+Partition number(1-128, default 1): 
+```
+
+Follow along with this final output to make the EFI partition after you start making your partitions with `n`.
+
+```
+...
+Command (m for help): n
+Partition number(1-128, default 1): 
+First sector(2048-33554398, default 2048): 
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (2048-33554398, default 33554398): +100M
+
+Created a new partition 1 of type 'Linux Filesystem' and of size 100MiB.
+
+Command (m for help): 
+```
+Empty areas mean that you just need to press enter to set the default value.
+
+Do the same thing for the swap and your root directory. The only thing you would be editing is the last sector, which will set the size of that partition. 
+
+After you're done with that procedure, you must end up with this when you type the `p` commmand:
+```
+...
+Command (m for help): p
+Disk /dev/sda: 16 GiB, 17179869184 bytes, 33554432 sectors
+Disk model: VBOX HARDDISK 
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 2047D9D2-6CDC-6744-8EFD-6D7CDCE77440
+
+Device         Start       End   Sectors   Size Type
+/dev/sda1       2048    206847    204800   100M Linux Filesystem
+/dev/sda2     206848   8595455   8388608     4G Linux Filesystem
+/dev/sda3    8595456  33554398  24958943  11.9G Linux Filesystem
+
+Command (m for help):
+```
+***1b-Step 4. Change the type of partition:***
+To change the type of partition, press `t` on the commandline and press enter. You will be greeted with this command:
+```
+...
+Command (m for help): t
+Partition number (1-3, default 3):
+```
+
+Since we only made 3 partitions, we know which partition number is which (1 -> EFI, 2 -> swap, 3 -> root).
+
+Let's start with modifying the first partition. Follow along these commands to set it up as EFI System.
+
+```
+...
+Command (m for help): t
+Partition number (1-3, default 3): 1
+Partition type (type L to list all types): 1
+
+Changed type of partition 'Linux filesystem to 'EFI System'.
+
+Command (m to help):
+```
+
+As you can see, there is an option for you to see other types of partition by typing `L`. The most important ones to take note are `1 (EFI System)` and `19 (Linux swap)`.
+
+Do the same procedure for partition type 2. We can leave partition type 3 alone, since it is already default to `Linux filesystem` and that's what we want.
+
+The final output should be like this:
+```
+...
+Command (m for help): p
+
+Disk /dev/sda: 16 GiB, 17179869184 bytes, 33554432 sectors
+Disk model: VBOX HARDDISK 
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 2047D9D2-6CDC-6744-8EFD-6D7CDCE77440
+
+Device         Start       End   Sectors   Size Type
+/dev/sda1       2048    206847    204800   100M EFI System
+/dev/sda2     206848   8595455   8388608     4G Linux swap
+/dev/sda3    8595456  33554398  24958943  11.9G Linux Filesystem
+
+Command (m for help):
+```
+
+This is exactly what we wanted from the expected output shown on the top of this step.
+
+To write/save this onto your hard drive, press `w` on the commandline, and it would automatically exit the program as it saves. This should be the corresponding output for that:
+```
+...
+Command (m for help): w
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncinc disks.
+
+root@archiso ~ #
+```
+
+***1b-Step 5. Format the partitions:***
+
+The final step is to format it to the right filesystem. This is different from making the partition table since making the partition table means that we're allocating space for each partition, but it is not formatted on the right filesystem for each. This is the step to do so.
+
+To start formatting a partition, we must list all the partitions either through using `fdisk -l` or `lsblk`. Either way, it must output the partition table we just made a while ago.
+
+`lsblk` output:
+```
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+loop0    7:0    0 534.8M  1 loop /run/archiso/sfs/airootfs
+sda      8:0    0    16G  0 disk
+├─sda1   8:1    0   100M  0 part 
+├─sda2   8:2    0     4G  0 part  
+└─sda3   8:3    0  11.9G  0 part 
+sr0     11:0    1   651M  0 rom  /run/archiso/bootmnt
+```
+
+`fdisk -l` output:
+```
+Disk /dev/sda: 16 GiB, 17179869184 bytes, 33554432 sectors
+Disk model: VBOX HARDDISK 
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 033918DA-3CFE-4A8F-A030-2712D173606B
+
+Device         Start       End   Sectors   Size Type
+/dev/sda1       2048    206847    204800   100M EFI System
+/dev/sda2     206848   8595455   8388608     4G Linux swap
+/dev/sda3    8595456  33554398  24958943  11.9G Linux filesystem
+
+Disk /dev/loop0: 734.78MiB, 560738304 bytes, 1095192 sectors 
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+```
+
+To do the actual partitioning, your command would be `mkfs.<filesystem_type> [flags] /dev/sdxx`, where `/dev/sdxx` would be your target drive.
+
+Which means, for the EFI partition, your command would be like this:
+```
+$ mkfs.fat -F32 /dev/sda1
+```
+*It is only `mkfs.fat` because there are multiple types of `FAT` filesystems, like fat32, fat16, exfat, etc. But what we want is fat32, so we must add the `-F32` flag to format it to fat32.*
+
+Do the same thing for the Linux Filesystem partition:
+```
+$ mkfs.ext4 /dev/sda3
+```
+
+Linux filesystems can either be ext4 or btrfs depending on your preference of filesystem. But for beginners, it is recommended to just use ext4 instead, but the process is the same.
+
+Finally, for swap partition, the commands would be different.
+```
+$ mkswap /dev/sda2
+$ swapon /dev/sda2
+```
+`mkswap` is the command for making a swap partition/swapfile. And to utilize it, we use the `swapon` command.
+
+And now you're all set to go to the next step.
 
 #### Step 2. Mounting Drives
-**For UEFI**
+**For EFI/UEFI**
 ```
-# mkdir /mnt/boot /mnt/boot/efi
+$ mkdir /mnt/boot /mnt/boot/efi
 ```
 makes a directory "/boot/efi" into the hard drive you're installing to
 
-**For EFI/Legacy**
-
-no idea.. sorry
-
 After that, check your partitions using this command:
 ```
-# lsblk
+$ lsblk
 ```
 typically, you look for the size of your hard drive and its subsidiaries to know which hard drive to mount into, its the one you just recently formatted.
 
@@ -113,13 +363,13 @@ for example, the hard drive I want to install is in sdd,
 use those partitions.
 
 ```
-# mount /dev/sdxx /mnt   
-# mount /dev/sdxy /mnt/boot/efi
+$ mount /dev/sdxx /mnt   
+$ mount /dev/sdxy /mnt/boot/efi
 ```
 NOTE: sdxx must be the ext4 formatted partition, and sdxy must be the fat32 formatted partition. In my case it will become:
 ```
-# mount /dev/sdd2 /mnt
-# mount /dev/sdd1 /mnt/boot/efi
+$ mount /dev/sdd2 /mnt
+$ mount /dev/sdd1 /mnt/boot/efi
 ```
 
 and your output should look something like this:
@@ -145,7 +395,7 @@ where they are mounted respectively.
 
 #### Step 3. Installing Required Stuff
 ```
-# pacstrap /mnt base base-devel linux linux-firmware
+$ pacstrap /mnt base base-devel linux linux-firmware
 ```
 pacstrap is the arch installer
 it will install it in the /mnt directory, which is in sdd2
@@ -165,34 +415,34 @@ Fstab is how all your partitions are mounted, a very important step
 
 run this command to generate an fstab file:
 ```
-# genfstab -U /mnt >> /mnt/etc/fstab
+$ genfstab -U /mnt >> /mnt/etc/fstab
 ```
 generates an fstab file and puts it into /etc/fstab in your installed hard drive
 
 **4.2: arch-chroot to your newly installed Arch Boot**
 ```
-# arch-chroot /mnt
+$ arch-chroot /mnt
 ```
 you can finally access your arch install through that
 from arch live
 
 **4.3: Set Timezone**
 ```
-# ln -sf /usr/share/zoneinfo/Region/City /etc/localtime
+$ ln -sf /usr/share/zoneinfo/Region/City /etc/localtime
 ```
 *note: type /user/share/zoneinfo first, then press tab to select your region and city individually, then press enter*
 after doing that command, run the follow up command:
 ```
-# hwclock --systohc
+$ hwclock --systohc
 ```
 **4.4: Localization**
 set your locale by running this command first:
 ```
-# nano /etc/locale.gen
+$ nano /etc/locale.gen
 ```
 *(note: if you don't have nano installed, run this command first:*
 ```
-# pacman -S nano
+$ pacman -S nano
 ```
 *)*
 
@@ -204,14 +454,14 @@ To save the file, press `Ctrl+O` and press `Enter`. To exit, press `Ctrl+X`.
 
 After that, run this command:
 ```
-# locale-gen
+$ locale-gen
 ```
 this will update and generate your selected locale to the system
 
 **4.5: Set your PC Hostname**
 Firstly, you set your hostname, or your PC name using this command:
 ```
-# echo <PC_name_here> > /etc/hostname
+$ echo <PC_name_here> > /etc/hostname
 ```
 where `/etc/hostname` is where your PC name or hostname can be accessed and recognized throughout your system.
 
@@ -219,7 +469,7 @@ Also, you might have to edit your `/etc/hosts` file as well, since this is if in
 
 To do this, open the `/etc/hosts` file using your editor of choice, but as of now, we use nano:
 ```
-# nano /etc/hosts
+$ nano /etc/hosts
 ```
 
 To which you'll see something like this:
@@ -245,12 +495,12 @@ Don't forget to save. If in case you don't know how to save, if you're using nan
 **4.6: Adding a user**
 Add a user by running this command:
 ```
-# useradd -m -g wheel -G audio,video,uucp,users <username_here>
+$ useradd -m -g wheel -G audio,video,uucp,users <username_here>
 ```
 
 Add a password for that user by running this command:
 ```
-# passwd <username_here>
+$ passwd <username_here>
 ```
 
 **4.7 Setting up visudo**
@@ -259,7 +509,7 @@ Add a password for that user by running this command:
 
 visudo is an alias that accesses the sudoers file, and it holds one of the most important parts of the arch linux installation, since it holds those who have persmissions to use the sudo command. The only way to access the sudoers file is through visudo, and it would highly rely on your default editor in accessing it. Since I assume you installed nano and nothing else, you may end up using nano as the default editor for visudo. But if you want to change that, all you have to do is to do this command instead of just plain `visudo`:
 ```
-# EDITOR=<editor_of_choice> visudo
+$ EDITOR=<editor_of_choice> visudo
 ```
 
 Now you have access to the sudoers file. The sudoers file is very long, but the only important lines to edit out are these:
@@ -301,27 +551,27 @@ Then, save and quit out of the editor, and the permissions to use sudo are saved
 **5.0: make sure you're into the root of your system.**
 if you still haven't rerun this command:
 ```
-# arch-chroot /mnt
+$ arch-chroot /mnt
 ```
 
 **5.1: Install GRUB**
 ```
-# pacman -S grub
+$ pacman -S grub
 ```
 
 **5.2: Remount /boot/efi by running this command:**
 ```
-# mount /dev/sdxy
+$ mount /dev/sdxy
 ```
 *Note: The sdxy is the same as the one from when you are mounting it from a few steps ago*
 
 **5.3: grub-install to your Arch Boot**
 ```
-# grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB /dev/sdxy
+$ grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB /dev/sdxy
 ```
 **5.4: grub-mkconfig**
 ```
-# grub-mkconfig -o /boot/grub/grub.cfg
+$ grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
 #### Step 6: For Wifi Drivers
@@ -331,16 +581,16 @@ since your arch install is now a working installation of arch, it still doesn't 
 
 **6.1: Download and install networkmanager**
 ```
-# pacman -S networkmanager
+$ pacman -S networkmanager
 ```
 
-**6.2: run this command to enable Networkmanager and start NetworkManager in your Arch Boot.**
+**6.2: run this command to enable Networkmanager upon reboot of your pc to Arch**
 ```
-# sudo systemctl enable network-manager && sudo systemctl start network-manager
+$ sudo systemctl enable NetworkManager
 ```
 **6.3: Reboot your pc and remove your flash drive**
 ```
-# reboot
+$ reboot
 ```
 
 ### Phase 2: Post-Installation
@@ -348,22 +598,22 @@ now that you got your base install, login to your newly installed Arch Linux mac
 
 #### Step 0. Check for wifi/internet via ethernet by running these commands:
 ```
-# systemctl enable NetworkManager
-# systemctl start NetworkManager
+$ systemctl enable NetworkManager
+$ systemctl start NetworkManager
 
 % starts NetworkManager again, if you haven't done it yet
 
-# nmcli device wifi list
+$ nmcli device wifi list
 % scans for wifi networks
 
-# nmcli device wifi connect <SSID_here> password <SSID_passwd_here>
+$ nmcli device wifi connect <SSID_here> password <SSID_passwd_here>
 % connects to your internet router through SSID and Password
 
 ```
 
 Double check your internet by running this command:
 ```
-# ping www.google.com -c 4
+$ ping www.google.com -c 4
 ```
 If there is ping, or the output is similar to this, then you have working internet:
 ```
@@ -381,7 +631,7 @@ rtt min/avg/max/mdev = 67.574/67.797/67.957/0.154 ms
 ```
 # sudo pacman -Syyu && sudo pacman -S xorg lightdm lightdm-gtk-greeter lightdm-gtk-greeter-settings rxvt-unicode
 ```
-*Note: 'sudo pacman -Syyu' updates repositories and installs updates, 'sudo pacman -S 'xorg lightdm lightdm-gtk-greeter lightdm-gtk-greeter-settings rxvt-unicode' installs necessary things for lightdm. You can prefer to install a different dm by looking up for other choices. This may either be sddm, gdm, etc. Refer to the ArchWiki for more details.*
+*Note: 'sudo pacman -Syyu' updates repositories and installs updates, 'sudo pacman -S 'xorg lightdm lightdm-gtk-greeter lightdm-gtk-greeter-settings rxvt-unicode' installs necessary things for lightdm. You can prefer to install a different dm by looking up for other choices. This may either be sddm, gdm, etc. Refer to the [ArchWiki](https://wiki.archlinux.org/) for more details.*
 
 #### Step 2. install whatever desktop environment you choose. just look up whatever DE you prefer and how to install it in arch, and you're good to go
 
