@@ -1,5 +1,5 @@
 # Arch Install EFI/UEFI (Simplified, ig)
-*updated September 2020*
+*updated May 2021*
 
 ### instructions by: Andy3153, DarkNemesis200 (Kuroshiro), and ArchWiki (https://wiki.archlinux.org/index.php/Installation_guide)
 
@@ -27,13 +27,43 @@ use rufus [(Click Here)](https://rufus.ie/) to burn iso into flash drive.
 
 > *UPDATE (2020-09-12)*: *A Friend of mine experienced a bug on later versions of Arch Linux, notably ones after the 2020.07.01 iso, where wifi-menu doesn't work at all. If you want to use the wifi-menu, it is recommended to use an older installer, which is still available by [clicking this button.](https://www.archlinux.org/releng/releases/) This is just a heads up while you're installing Arch Linux, especially if you don't have ethernet connection on your target device.* 
 
+> *UPDATE (2021-05-31)*: *PLEASE DISREGARD THE PREVIOUS UPDATE! wifi-menu has actually been deprecated and replaced with iwctl. The steps to connect via wifi have now been updated to compensate for iwctl.*
+
 ### Phase 1: Installation
 
 boot into archlinux live from the flash drive. this is where the first commands begin
 
 #### Step 0. Check for wifi connection/wired connection
 
-**For Wifi connection:**
+**For Wifi connection using iwctl:** (For Archlinux 2020-07-xx and higher)
+
+> Reference: [iwd](https://wiki.archlinux.org/title/Iwd#iwctl)
+
+1. Enter into iwctl using this command:
+```
+$ iwctl
+```
+
+2. Check for the appropriate wireless network drivers using this command. You will need this all throughout iwctl.
+```
+[iwd]$ device list
+```
+> Typically for the devices, it would either be `wlan0`, or `wlpxs0`, or something similar. You will need it for the rest of the commands from this point.
+
+3. Scan for wifi networks using this command.
+```
+[iwd]$ station <device_name> get-networks
+```
+
+4. Connect to wifi network using this command.
+```
+[iwd]$ station <device_name> connect <network_name>
+```
+
+5. Exit `iwd` by pressing `Ctrl+C`, and test for ping.
+
+**For Wifi connection using wifi-menu:** (For Archlinux 2020-06-xx and lower)
+
 Do these commands if you are planning to use your wifi connectivity on your preferred device. Also take note of the stuff about using an older iso of archlinux if you want to utilize the wifi capabilities.
 
 ```
